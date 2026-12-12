@@ -28,17 +28,17 @@ README URL for the final submission will use your username:
 ## Local development
 
 The Django application is in `server/`. Install Python dependencies with
-`python -m pip install -r server/requirements.txt`, then run migrations and
+`python3 -m pip install -r server/requirements.txt`, then run migrations and
 start Django from the `server/` directory:
 
 ```powershell
 cd server
-python manage.py migrate
-python manage.py populate_cars
-python manage.py runserver
+python3 manage.py migrate
+python3 manage.py populate_cars
+python3 manage.py runserver
 ```
 
-Create an admin account with `python manage.py createsuperuser`. In local
+Create an admin account with `python3 manage.py createsuperuser`. In local
 development, run the React client in a second terminal with
 `cd server/frontend; npm start`. The API proxy expects Django at
 `http://localhost:8000`.

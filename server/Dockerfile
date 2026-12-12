@@ -1,6 +1,7 @@
-FROM node:18.20-alpine AS frontend
+FROM node:18.12.1-bullseye-slim AS frontend
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
+RUN npm install --global npm@9.1.3
 RUN npm ci
 COPY frontend/ ./
 RUN npm run build
