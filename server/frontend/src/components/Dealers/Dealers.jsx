@@ -7,32 +7,53 @@ import reviewIcon from "../assets/reviewicon.png";
 const Dealers = () => {
   const [dealersList, setDealersList] = useState([]);
   const [states, setStates] = useState([]);
-  const [selectedState, setSelectedState] = useState("");
+  const [selectedState, setSelectedState] = useState(
+    () => new URLSearchParams(window.location.search).get("state") || ""
+  );
   const [error, setError] = useState("");
   const isLoggedIn = Boolean(sessionStorage.getItem("username"));
 
   useEffect(() => {
     const loadDealers = async () => {
       setError("");
-      const endpoint = selectedState && selectedState !== "All"
-        ? `/djangoapp/get_dealers/${encodeURIComponent(selectedState)}`
-        : "/djangoapp/get_dealers";
       try {
-        const response = await fetch(endpoint);
+        const allResponse = await fetch("/djangoapp/get_dealers");
+        const allResult = await allResponse.json();
+        if (!allResponse.ok || allResult.status !== 200) {
+          throw new Error(allResult.error || "Unable to load dealerships.");
+        }
+
+        setStates([...new Set(allResult.dealers.map((dealer) => dealer.state))].sort());
+        if (!selectedState || selectedState === "All") {
+          setDealersList(allResult.dealers);
+          return;
+        }
+
+        const response = await fetch(
+          `/djangoapp/get_dealers/${encodeURIComponent(selectedState)}`
+        );
         const result = await response.json();
         if (!response.ok || result.status !== 200) {
           throw new Error(result.error || "Unable to load dealerships.");
         }
         setDealersList(result.dealers);
-        if (!selectedState) {
-          setStates([...new Set(result.dealers.map((dealer) => dealer.state))].sort());
-        }
       } catch (loadError) {
         setError(loadError.message);
       }
     };
     loadDealers();
   }, [selectedState]);
+
+  const filterByState = (state) => {
+    setSelectedState(state);
+    const url = new URL(window.location.href);
+    if (state && state !== "All") {
+      url.searchParams.set("state", state);
+    } else {
+      url.searchParams.delete("state");
+    }
+    window.history.replaceState({}, "", url);
+  };
 
   return (
     <div>
@@ -48,7 +69,7 @@ const Dealers = () => {
             <th>Zip</th>
             <th>
               <label htmlFor="state">State</label>
-              <select id="state" name="state" value={selectedState} onChange={(event) => setSelectedState(event.target.value)}>
+              <select id="state" name="state" value={selectedState} onChange={(event) => filterByState(event.target.value)}>
                 <option value="">All States</option>
                 {states.map((state) => <option key={state} value={state}>{state}</option>)}
               </select>
