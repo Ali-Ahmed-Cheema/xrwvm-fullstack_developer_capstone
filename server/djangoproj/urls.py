@@ -15,12 +15,30 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from django.views.generic import TemplateView
-from django.conf.urls.static import static
 from django.conf import settings
+from django.http import HttpResponseServerError
+from django.shortcuts import redirect
+from django.views.generic import TemplateView
+
+
+def react_frontend(request):
+    build_index = settings.BASE_DIR / 'frontend' / 'build' / 'index.html'
+    if build_index.exists():
+        return TemplateView.as_view(template_name='index.html')(request)
+    if settings.DEBUG:
+        return redirect(f'http://localhost:3000{request.path}')
+    return HttpResponseServerError('The frontend build is missing.')
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('djangoapp/', include('djangoapp.urls')),
-    path('', TemplateView.as_view(template_name="Home.html")),
-] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+    path('', react_frontend),
+    path('dealers', react_frontend),
+    path('dealer/<int:dealer_id>', react_frontend),
+    path('postreview/<int:dealer_id>', react_frontend),
+    path('login', react_frontend),
+    path('register', react_frontend),
+    path('about/', TemplateView.as_view(template_name="About.html"), name="about"),
+    path('contact/', TemplateView.as_view(template_name="Contact.html"), name="contact"),
+]

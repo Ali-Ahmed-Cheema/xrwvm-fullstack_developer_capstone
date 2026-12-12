@@ -1,0 +1,72 @@
+services:
+  mongo_db:
+    image: mongo:7
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: database
+    image: bestcars-node-api:latest
+    ports:
+      - "3030:3030"
+    environment:
+      MONGO_URL: mongodb://mongo_db:27017/dealershipsDB
+    depends_on:
+      mongo_db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3030').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  sentiment:
+    build:
+      context: djangoapp/microservices
+    image: bestcars-sentiment:latest
+    ports:
+      - "5050:5050"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5050/').read()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: bestcars-web:latest
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_DEBUG: "False"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-compose-key-change-before-deploying}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      backend_url: http://api:3030
+      sentiment_analyzer_url: http://sentiment:5050
+    depends_on:
+      api:
+        condition: service_healthy
+      sentiment:
+        condition: service_healthy
+
+  mongo-express:
+    image: mongo-express:1.0.2
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongo_db
+      ME_CONFIG_BASICAUTH: "false"
+    depends_on:
+      mongo_db:
+        condition: service_healthy
+
+volumes:
+  mongo_data:

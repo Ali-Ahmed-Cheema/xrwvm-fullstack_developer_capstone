@@ -1,0 +1,57 @@
+name: Django and React CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: python -m pip install -r server/requirements.txt -r server/djangoapp/microservices/requirements.txt flake8
+      - name: Lint Django source
+        run: flake8 server/djangoapp server/djangoproj --max-line-length=100 --extend-ignore=E203 --exclude=server/djangoapp/migrations
+      - name: Check Django configuration
+        working-directory: server
+        run: python manage.py check
+      - name: Test Django application
+        working-directory: server
+        run: python manage.py test
+      - name: Test sentiment analysis endpoint
+        working-directory: server/djangoapp/microservices
+        run: python -m unittest test_app.py
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: npm
+          cache-dependency-path: |
+            server/frontend/package-lock.json
+            server/database/package-lock.json
+      - name: Install API dependencies
+        working-directory: server/database
+        run: npm ci
+      - name: Test Express API endpoints
+        working-directory: server/database
+        run: npm test
+      - name: Install React dependencies
+        working-directory: server/frontend
+        run: npm ci
+      - name: Lint React source
+        working-directory: server/frontend
+        run: npm run lint
+      - name: Build React application
+        working-directory: server/frontend
+        run: npm run build
+        env:
+          CI: "false"

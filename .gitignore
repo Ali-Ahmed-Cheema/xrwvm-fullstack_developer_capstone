@@ -110,6 +110,12 @@ ENV/
 env.bak/
 venv.bak/
 
+# Node.js and local editor artifacts
+**/node_modules/
+server/frontend/build/
+server/static/
+.vscode/
+
 # Spyder project settings
 .spyderproject
 .spyproject
