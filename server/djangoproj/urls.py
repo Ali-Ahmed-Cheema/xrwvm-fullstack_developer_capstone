@@ -21,7 +21,7 @@ from django.shortcuts import redirect
 from django.views.generic import TemplateView
 
 
-def react_frontend(request):
+def react_frontend(request, *args, **kwargs):
     build_index = settings.BASE_DIR / 'frontend' / 'build' / 'index.html'
     if build_index.exists():
         return TemplateView.as_view(template_name='index.html')(request)

@@ -54,7 +54,8 @@ run `docker compose -f server/docker-compose.yml up --build`. The Django site
 is served on port 8000, Mongo Express on port 8081, the API on port 3030, and
 sentiment analysis on port 5050. Wait for `web` to become healthy in
 `docker compose -f server/docker-compose.yml ps` before opening port 8000.
-Docker Desktop is required.
+Docker Desktop is required. The production image collects the React assets
+during its build, and WhiteNoise serves them from Django under `/static/`.
 
 The Kubernetes manifests are in `server/deployment.yml`. Build and publish the
 images named in that file to a registry accessible by your cluster, create the
