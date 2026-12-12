@@ -2,6 +2,8 @@
 
 **Repository:** `xrwvm-fullstack_developer_capstone`
 
+**Project name:** `fullstack_developer_capstone`
+
 **Project:** Best Cars — Full Stack Application Development Capstone
 
 This application combines a Django site for user accounts and car inventory, a

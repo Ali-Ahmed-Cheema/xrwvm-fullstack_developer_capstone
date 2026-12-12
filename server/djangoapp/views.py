@@ -9,7 +9,7 @@ from django.core.validators import validate_email
 from django.db import IntegrityError
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 from requests import RequestException
 
 from . import restapis
@@ -46,9 +46,11 @@ def login_user(request):
 
 
 @csrf_exempt
-@require_POST
+@require_http_methods(["GET", "POST"])
 def logout_user(request):
     logout(request)
+    if request.method == "GET":
+        return JsonResponse({"userName": ""})
     return JsonResponse({"status": "Logged out"})
 
 

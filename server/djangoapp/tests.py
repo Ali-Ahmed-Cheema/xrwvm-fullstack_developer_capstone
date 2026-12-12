@@ -89,6 +89,16 @@ class UserAndInventoryTests(TestCase):
         )
         self.assertEqual(review_response.status_code, 401)
 
+    def test_get_logout_returns_empty_username_and_clears_session(self):
+        user = User.objects.create_user(username="carfan", password="StrongPass123!a")
+        self.client.force_login(user)
+
+        response = self.client.get("/djangoapp/logout")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"userName": ""})
+        self.assertNotIn("_auth_user_id", self.client.session)
+
     @patch("djangoapp.views.restapis.post_review")
     def test_authenticated_user_can_submit_review(self, post_review):
         user = User.objects.create_user(
